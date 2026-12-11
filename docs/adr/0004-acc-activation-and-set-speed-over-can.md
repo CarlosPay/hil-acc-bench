@@ -31,7 +31,7 @@ state of the driver's ACC buttons periodically over CAN:
 - Set
 - Plus (increase set speed)
 - Minus (decrease set speed)
-- Resume
+- Resume (return to the last set speed)
 
 Each button is sent as a **level**: 1 while pressed, 0 while released.
 
@@ -78,7 +78,6 @@ display them and the bench can observe and verify them.
 - Whether ACC state and set speed extend the existing `ACC_REQUEST` (which
   already carries `AccState`) or go into a new message.
 - Set speed step per Plus/Minus press, and its minimum and maximum.
-- Meaning of Resume: return to the last set speed, or something else.
 - Difference between Off and a cancel (e.g. brake pedal), if any.
 - Behaviour when two buttons are pressed at once.
 - In production vehicles steering-wheel buttons often reach the bus via LIN and
