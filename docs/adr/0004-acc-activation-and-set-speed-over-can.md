@@ -26,7 +26,6 @@ other node computes or stores them.
 A simulated node, the instrument cluster in this generic example, publishes the
 state of the driver's ACC buttons periodically over CAN:
 
-- On
 - Off
 - Set
 - Plus (increase set speed)
@@ -82,6 +81,7 @@ ACC is active.
 | Cluster computes the set speed and sends the value | The ACC owns the data; the cluster only forwards the driver's intent and displays the result |
 | Button panel wired directly to the ACC | Violates ADR-0002: the ACC talks over CAN only |
 | Buttons sent as a one-cycle pulse | If that single frame is lost, the driver pressed and nothing happened. A level is repeated every period, so one lost frame costs nothing |
+| Dedicated On button | Not needed. Set and Resume already activate the ACC from `STANDBY`, and `INACTIVE` is a configuration, not a driver choice |
 | Act on any state change | The release would count as a second press |
 | Long press (e.g. hold Plus for 3 s) repeats or accelerates the change | Not needed now. A stuck button must not change the set speed without control. If added later, it needs its own requirement and a boundary test (2.9 s: no action; 3.1 s: action) |
 
@@ -108,8 +108,6 @@ ACC is active.
 
 - Message layout: name, CAN ID, period, signal positions, rolling counter.
 - Set speed step per Plus/Minus press, and its minimum and maximum.
-- Role of the On button, now that `INACTIVE` is set by configuration and Set or
-  Resume leave `STANDBY`.
 - Resume when no set speed has been stored yet.
 - How the brake pedal state reaches the ACC over CAN (new signal and sender).
 - Transitions into and out of `FAULT`.
