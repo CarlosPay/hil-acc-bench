@@ -17,9 +17,19 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Install kernel CAN modules
-        run: sudo apt-get update && sudo apt-get install -y linux-modules-extra-$(uname -r)
-      
+      - name: Load vcan kernel module
+        run: |
+          echo "Kernel: $(uname -r)"
+          ls /lib/modules/$(uname -r)/kernel/drivers/net/can/ 2>/dev/null || echo "No CAN driver directory for this kernel"
+          if sudo modprobe vcan; then
+            echo "vcan loaded without extra packages"
+          else
+            echo "vcan not available; installing linux-modules-extra-$(uname -r)"
+            sudo apt-get update
+            sudo apt-get install -y linux-modules-extra-$(uname -r)
+            sudo modprobe vcan
+          fi
+
       - name: Set up vcan0
         run: ./scripts/setup-vcan.sh
 
