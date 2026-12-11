@@ -45,6 +45,12 @@ does nothing. Holding a button does nothing beyond the first edge.
 The ACC publishes its state and its set speed in a **new message, `ACC_STATE`**,
 so the cluster can display them and the bench can observe and verify them.
 
+`AccState` also **stays in `ACC_REQUEST`**. It qualifies the acceleration
+request: when the ACC is not active, the receiving actuators must ignore the
+request, whatever value it carries. The command and its validity travel in the
+same frame, so the actuators never act on a request without knowing whether the
+ACC is active.
+
 ## Alternatives considered
 
 | Option | Why not chosen |
@@ -76,8 +82,6 @@ so the cluster can display them and the bench can observe and verify them.
 ## Open points
 
 - Message layout: name, CAN ID, period, signal positions, rolling counter.
-- Whether `AccState` is removed from `ACC_REQUEST` now that `ACC_STATE`
-  carries it, or stays in both.
 - Set speed step per Plus/Minus press, and its minimum and maximum.
 - Difference between Off and a cancel (e.g. brake pedal), if any.
 - Behaviour when two buttons are pressed at once.
