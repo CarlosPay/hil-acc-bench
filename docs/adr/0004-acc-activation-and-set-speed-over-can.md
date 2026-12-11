@@ -1,0 +1,91 @@
+# ADR-0004: ACC activation and set speed over CAN
+
+- Status: Proposed
+- Date: 2026-12-11
+- Supersedes: none
+- Related: ADR-0001 (test level and SUT boundary), ADR-0002 (SUT process model)
+
+## Context
+
+TC-ACC-001/002/003 all require the bench to activate ACC and set the driver set
+speed. Neither has a CAN representation today. The ACC stub is unconditionally
+active with no set speed, so the test cases cannot be executed as written.
+
+ADR-0002 makes CAN the only interface of the SUT, so the driver's input must
+reach the ACC over the bus.
+
+## Decision
+
+### Ownership
+
+The ACC owns the driver set speed and its own state (active / inactive). No
+other node computes or stores them.
+
+### Driver input
+
+A simulated node, the instrument cluster in this generic example, publishes the
+state of the driver's ACC buttons periodically over CAN:
+
+- On
+- Off
+- Set
+- Plus (increase set speed)
+- Minus (decrease set speed)
+- Resume
+
+Each button is sent as a **level**: 1 while pressed, 0 while released.
+
+### ACC behaviour
+
+The ACC acts only on the **rising edge** of a button (0 → 1). Releasing a button
+does nothing. Holding a button does nothing beyond the first edge.
+
+### ACC output
+
+The ACC publishes its state and its set speed on the bus, so the cluster can
+display them and the bench can observe and verify them.
+
+## Alternatives considered
+
+| Option | Why not chosen |
+|---|---|
+| Cluster computes the set speed and sends the value | The ACC owns the data; the cluster only forwards the driver's intent and displays the result |
+| Button panel wired directly to the ACC | Violates ADR-0002: the ACC talks over CAN only |
+| Buttons sent as a one-cycle pulse | If that single frame is lost, the driver pressed and nothing happened. A level is repeated every period, so one lost frame costs nothing |
+| Act on any state change | The release would count as a second press |
+| Long press (e.g. hold Plus for 3 s) repeats or accelerates the change | Not needed now. A stuck button must not change the set speed without control. If added later, it needs its own requirement and a boundary test (2.9 s: no action; 3.1 s: action) |
+
+## Consequences
+
+### Benefits
+
+- TC-ACC-001/002/003 become executable as written once implemented.
+- Robust to a lost frame: the next frame repeats the button state.
+- A stuck button cannot drive the set speed up or down.
+- The cluster stays a thin node, so it can be replaced by a real one without
+  changing the ACC.
+
+### Costs
+
+- The ACC needs edge detection and must remember the previous button state.
+- A new message and a new simulated node (the cluster) on the bus.
+- The bench must observe set speed and state from the bus to verify the test
+  cases.
+
+## Open points
+
+- Message layout: name, CAN ID, period, signal positions, rolling counter.
+- Whether ACC state and set speed extend the existing `ACC_REQUEST` (which
+  already carries `AccState`) or go into a new message.
+- Set speed step per Plus/Minus press, and its minimum and maximum.
+- Meaning of Resume: return to the last set speed, or something else.
+- Difference between Off and a cancel (e.g. brake pedal), if any.
+- Behaviour when two buttons are pressed at once.
+- In production vehicles steering-wheel buttons often reach the bus via LIN and
+  a column module. Not modelled here; the cluster stands in for that path.
+
+## Follow-ups
+
+- Add a requirement for button handling (edge detection, stuck-button safety)
+  and a test case that verifies it.
+- Remove the "Known debt" note from the README once implemented.
