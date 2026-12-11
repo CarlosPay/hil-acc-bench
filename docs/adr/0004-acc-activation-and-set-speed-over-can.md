@@ -18,7 +18,7 @@ reach the ACC over the bus.
 
 ### Ownership
 
-The ACC owns the driver set speed, the selected time gap and its own state. No
+The ACC owns the driver set speed and its own state (active / inactive). No
 other node computes or stores them.
 
 ### Driver input
@@ -31,7 +31,6 @@ state of the driver's ACC buttons periodically over CAN:
 - Plus (increase set speed)
 - Minus (decrease set speed)
 - Resume (return to the last set speed)
-- Gap (change the time gap to the vehicle ahead)
 
 Each button is sent as a **level**: 1 while pressed, 0 while released.
 
@@ -65,8 +64,7 @@ to `STANDBY`, and the last set speed is kept so Resume can return to it.
 
 ### ACC output
 
-The ACC publishes its state, its set speed and the selected time gap in a **new
-message, `ACC_STATE`**,
+The ACC publishes its state and its set speed in a **new message, `ACC_STATE`**,
 so the cluster can display them and the bench can observe and verify them.
 
 `AccState` also **stays in `ACC_REQUEST`**. It qualifies the acceleration
@@ -84,6 +82,7 @@ ACC is active.
 | Button panel wired directly to the ACC | Violates ADR-0002: the ACC talks over CAN only |
 | Buttons sent as a one-cycle pulse | If that single frame is lost, the driver pressed and nothing happened. A level is repeated every period, so one lost frame costs nothing |
 | Dedicated On button | Not needed. Set and Resume already activate the ACC from `STANDBY`, and `INACTIVE` is a configuration, not a driver choice |
+| Gap button (driver selects the time gap to the vehicle ahead) | REQ-ACC-001 fixes the time gap at 1.0 s for this bench. A selectable gap would require revising that requirement and TC-ACC-001/002/003, with no benefit for what the bench has to demonstrate |
 | Act on any state change | The release would count as a second press |
 | Long press (e.g. hold Plus for 3 s) repeats or accelerates the change | Not needed now. A stuck button must not change the set speed without control. If added later, it needs its own requirement and a boundary test (2.9 s: no action; 3.1 s: action) |
 
@@ -105,8 +104,6 @@ ACC is active.
 - A new message and a new simulated node (the cluster) on the bus.
 - The bench must observe set speed and state from the bus to verify the test
   cases.
-- REQ-ACC-001 and TC-ACC-001/002/003 assume a fixed 1.0 s time gap. With a Gap
-  button they must be revised to refer to the selected gap.
 
 ## Open points
 
@@ -115,8 +112,6 @@ ACC is active.
 - Resume when no set speed has been stored yet.
 - How the brake pedal state reaches the ACC over CAN (new signal and sender).
 - Transitions into and out of `FAULT`.
-- Gap button: available gap values, the order they cycle through, the default
-  after start-up, and whether it works in `STANDBY` as well as `ACTIVE`.
 - In production vehicles steering-wheel buttons often reach the bus via LIN and
   a column module. Not modelled here; the cluster stands in for that path.
 
