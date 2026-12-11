@@ -18,7 +18,7 @@ reach the ACC over the bus.
 
 ### Ownership
 
-The ACC owns the driver set speed and its own state (active / inactive). No
+The ACC owns the driver set speed, the selected time gap and its own state. No
 other node computes or stores them.
 
 ### Driver input
@@ -31,6 +31,7 @@ state of the driver's ACC buttons periodically over CAN:
 - Plus (increase set speed)
 - Minus (decrease set speed)
 - Resume (return to the last set speed)
+- Gap (change the time gap to the vehicle ahead)
 
 Each button is sent as a **level**: 1 while pressed, 0 while released.
 
@@ -64,7 +65,8 @@ to `STANDBY`, and the last set speed is kept so Resume can return to it.
 
 ### ACC output
 
-The ACC publishes its state and its set speed in a **new message, `ACC_STATE`**,
+The ACC publishes its state, its set speed and the selected time gap in a **new
+message, `ACC_STATE`**,
 so the cluster can display them and the bench can observe and verify them.
 
 `AccState` also **stays in `ACC_REQUEST`**. It qualifies the acceleration
@@ -103,6 +105,8 @@ ACC is active.
 - A new message and a new simulated node (the cluster) on the bus.
 - The bench must observe set speed and state from the bus to verify the test
   cases.
+- REQ-ACC-001 and TC-ACC-001/002/003 assume a fixed 1.0 s time gap. With a Gap
+  button they must be revised to refer to the selected gap.
 
 ## Open points
 
@@ -111,6 +115,8 @@ ACC is active.
 - Resume when no set speed has been stored yet.
 - How the brake pedal state reaches the ACC over CAN (new signal and sender).
 - Transitions into and out of `FAULT`.
+- Gap button: available gap values, the order they cycle through, the default
+  after start-up, and whether it works in `STANDBY` as well as `ACTIVE`.
 - In production vehicles steering-wheel buttons often reach the bus via LIN and
   a column module. Not modelled here; the cluster stands in for that path.
 
