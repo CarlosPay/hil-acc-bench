@@ -40,6 +40,11 @@ Each button is sent as a **level**: 1 while pressed, 0 while released.
 The ACC acts only on the **rising edge** of a button (0 → 1). Releasing a button
 does nothing. Holding a button does nothing beyond the first edge.
 
+If two or more buttons are pressed at the same time, no button has priority and
+the ACC keeps its current state and set speed. The one exception is **Off**: it
+always switches the ACC off, whatever else is pressed. An ambiguous input changes
+nothing, and Off always leads to the safe state.
+
 ### ACC output
 
 The ACC publishes its state and its set speed in a **new message, `ACC_STATE`**,
@@ -84,7 +89,7 @@ ACC is active.
 - Message layout: name, CAN ID, period, signal positions, rolling counter.
 - Set speed step per Plus/Minus press, and its minimum and maximum.
 - Difference between Off and a cancel (e.g. brake pedal), if any.
-- Behaviour when two buttons are pressed at once.
+- Exact meaning of "at the same time" for simultaneous presses (see below).
 - In production vehicles steering-wheel buttons often reach the bus via LIN and
   a column module. Not modelled here; the cluster stands in for that path.
 
