@@ -49,6 +49,20 @@ treated as invalid input. The one exception is **Off**: it
 always switches the ACC off, whatever else is pressed. An ambiguous input changes
 nothing, and Off always leads to the safe state.
 
+### States
+
+The states are the four `AccState` values already defined in `bench.dbc`.
+
+| State | Meaning | Reached by |
+|---|---|---|
+| `INACTIVE` | The function is not enabled on this vehicle, even though the ECU is fitted (variant coding) | Configuration only, set manually for now. No button or driver action leads here |
+| `STANDBY` | Function available but not controlling. Last set speed is kept | Off or brake pedal, from `ACTIVE` |
+| `ACTIVE` | Function controlling the vehicle | Set (takes a new set speed) or Resume (returns to the last set speed), from `STANDBY` |
+| `FAULT` | Not addressed by this ADR | — |
+
+Off and the brake pedal have the same effect: both move the ACC from `ACTIVE`
+to `STANDBY`, and the last set speed is kept so Resume can return to it.
+
 ### ACC output
 
 The ACC publishes its state and its set speed in a **new message, `ACC_STATE`**,
@@ -94,7 +108,11 @@ ACC is active.
 
 - Message layout: name, CAN ID, period, signal positions, rolling counter.
 - Set speed step per Plus/Minus press, and its minimum and maximum.
-- Difference between Off and a cancel (e.g. brake pedal), if any.
+- Role of the On button, now that `INACTIVE` is set by configuration and Set or
+  Resume leave `STANDBY`.
+- Resume when no set speed has been stored yet.
+- How the brake pedal state reaches the ACC over CAN (new signal and sender).
+- Transitions into and out of `FAULT`.
 - In production vehicles steering-wheel buttons often reach the bus via LIN and
   a column module. Not modelled here; the cluster stands in for that path.
 
