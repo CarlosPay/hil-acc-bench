@@ -49,7 +49,7 @@ so the cluster can display them and the bench can observe and verify them.
 
 | Option | Why not chosen |
 |---|---|
-| Extend the existing `ACC_REQUEST` with set speed | TODO (author): state why |
+| Extend the existing `ACC_REQUEST` with set speed | Different purpose and consumer. `ACC_REQUEST` is the control command to the actuators (powertrain and brakes, represented by the plant in this bench). `ACC_STATE` is information for the driver, shown on the instrument cluster. Keeping them apart keeps the control message about control only |
 | Cluster computes the set speed and sends the value | The ACC owns the data; the cluster only forwards the driver's intent and displays the result |
 | Button panel wired directly to the ACC | Violates ADR-0002: the ACC talks over CAN only |
 | Buttons sent as a one-cycle pulse | If that single frame is lost, the driver pressed and nothing happened. A level is repeated every period, so one lost frame costs nothing |
