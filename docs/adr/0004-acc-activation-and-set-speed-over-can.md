@@ -40,8 +40,12 @@ Each button is sent as a **level**: 1 while pressed, 0 while released.
 The ACC acts only on the **rising edge** of a button (0 → 1). Releasing a button
 does nothing. Holding a button does nothing beyond the first edge.
 
-If two or more buttons are pressed at the same time, no button has priority and
-the ACC keeps its current state and set speed. The one exception is **Off**: it
+The ACC acts on a rising edge only if that button is the **only one pressed**
+(at level 1) in that frame. If two or more buttons are at level 1 at the same
+time, whether their edges coincide or one was already held, no button has
+priority and the ACC keeps its current state and set speed. On the button
+layout, a legitimate press of two buttons at once makes no sense, so it is
+treated as invalid input. The one exception is **Off**: it
 always switches the ACC off, whatever else is pressed. An ambiguous input changes
 nothing, and Off always leads to the safe state.
 
@@ -80,6 +84,8 @@ ACC is active.
 ### Costs
 
 - The ACC needs edge detection and must remember the previous button state.
+- A button stuck at level 1 blocks every other button except Off. Safe, but the
+  driver loses Set, Plus, Minus and Resume until it is released.
 - A new message and a new simulated node (the cluster) on the bus.
 - The bench must observe set speed and state from the bus to verify the test
   cases.
@@ -89,7 +95,6 @@ ACC is active.
 - Message layout: name, CAN ID, period, signal positions, rolling counter.
 - Set speed step per Plus/Minus press, and its minimum and maximum.
 - Difference between Off and a cancel (e.g. brake pedal), if any.
-- Exact meaning of "at the same time" for simultaneous presses (see below).
 - In production vehicles steering-wheel buttons often reach the bus via LIN and
   a column module. Not modelled here; the cluster stands in for that path.
 
