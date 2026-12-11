@@ -42,13 +42,14 @@ does nothing. Holding a button does nothing beyond the first edge.
 
 ### ACC output
 
-The ACC publishes its state and its set speed on the bus, so the cluster can
-display them and the bench can observe and verify them.
+The ACC publishes its state and its set speed in a **new message, `ACC_STATE`**,
+so the cluster can display them and the bench can observe and verify them.
 
 ## Alternatives considered
 
 | Option | Why not chosen |
 |---|---|
+| Extend the existing `ACC_REQUEST` with set speed | TODO (author): state why |
 | Cluster computes the set speed and sends the value | The ACC owns the data; the cluster only forwards the driver's intent and displays the result |
 | Button panel wired directly to the ACC | Violates ADR-0002: the ACC talks over CAN only |
 | Buttons sent as a one-cycle pulse | If that single frame is lost, the driver pressed and nothing happened. A level is repeated every period, so one lost frame costs nothing |
@@ -75,8 +76,8 @@ display them and the bench can observe and verify them.
 ## Open points
 
 - Message layout: name, CAN ID, period, signal positions, rolling counter.
-- Whether ACC state and set speed extend the existing `ACC_REQUEST` (which
-  already carries `AccState`) or go into a new message.
+- Whether `AccState` is removed from `ACC_REQUEST` now that `ACC_STATE`
+  carries it, or stays in both.
 - Set speed step per Plus/Minus press, and its minimum and maximum.
 - Difference between Off and a cancel (e.g. brake pedal), if any.
 - Behaviour when two buttons are pressed at once.
